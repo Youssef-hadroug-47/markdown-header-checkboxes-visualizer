@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MD Graph</title>
+        <link rel="stylesheet"  href="styles.css">
+    </head>
+    <body>
+        <canvas id="bg"></canvas>
+
+        <div id="topbar">
+          <div class="logo">md·graph</div>
+          <div id="node-badge" style="display:none"></div>
+          <div class="spacer"></div>
+          <button class="tbtn primary" id="btn-open">Open .md file</button>
+          <input type="file" id="file-input" accept=".md,.markdown,.txt">
+          <button class="tbtn danger" id="btn-clear" style="display:none">Clear</button>
+        </div>
+
+        <div id="canvas-wrap">
+          <div id="canvas">
+            <svg id="conn-svg"></svg>
+          </div>
+        </div>
+
+        <div id="empty">
+          <div class="empty-glyph">⬡</div>
+          <h2>Open a markdown file</h2>
+          <p>Drop a .md anywhere on the page, or click "Open .md file"</p>
+        </div>
+
+        <div class="drop-hint" id="drop-hint">Drop your markdown file here</div>
+        <div id="toast"></div>
+
+        <script src="index.js" dref></script>
+    </body>
+</html>
