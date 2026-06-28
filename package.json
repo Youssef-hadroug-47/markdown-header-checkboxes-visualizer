@@ -1,0 +1,8 @@
+{
+  "name": "md-structure-visualizer",
+  "main": "index.js",
+  "type":"module",
+  "scripts":{
+      "start":"npx servor . md-structure-visualizer.html --browse"
+  }
+}

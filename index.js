@@ -1,51 +1,4 @@
-
-// ── PARTICLES ─────────────────────────────────────────────────────────────────
-const bgC = document.getElementById('bg'), bgX = bgC.getContext('2d');
-let BW, BH, pts = [];
-const PAL = ['#89B4FA','#CBA6F7','#89DCEB','#A6E3A1','#FAB387'];
-function resizeBg() { BW = bgC.width = innerWidth; BH = bgC.height = innerHeight; }
-resizeBg(); window.addEventListener('resize', resizeBg);
-
-class Pt {
-  constructor(rand) {
-    this.x = Math.random() * BW;
-    this.y = rand ? Math.random() * BH : BH + 5;
-    this.vx = (Math.random() - 0.5) * 0.2;
-    this.vy = -(Math.random() * 0.25 + 0.06);
-    this.r = Math.random() * 1.3 + 0.3;
-    this.life = 1; this.d = Math.random() * 0.0015 + 0.0004;
-    this.c = PAL[Math.random() * PAL.length | 0];
-  }
-  step() {
-    this.x += this.vx; this.y += this.vy; this.life -= this.d;
-    if (this.life <= 0 || this.y < -8) { Object.assign(this, new Pt(false)); }
-  }
-  draw() {
-    bgX.save(); bgX.globalAlpha = this.life * 0.4;
-    bgX.beginPath(); bgX.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-    bgX.fillStyle = this.c; bgX.fill(); bgX.restore();
-  }
-}
-for (let i = 0; i < 90; i++) pts.push(new Pt(true));
-
-(function animBg() {
-  bgX.clearRect(0, 0, BW, BH);
-  bgX.strokeStyle = 'rgba(137,180,250,0.022)'; bgX.lineWidth = 0.5;
-  for (let x = 0; x < BW; x += 58) { bgX.beginPath(); bgX.moveTo(x,0); bgX.lineTo(x,BH); bgX.stroke(); }
-  for (let y = 0; y < BH; y += 58) { bgX.beginPath(); bgX.moveTo(0,y); bgX.lineTo(BW,y); bgX.stroke(); }
-  for (let i = 0; i < pts.length; i++) {
-    for (let j = i+1; j < pts.length; j++) {
-      const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
-      if (d < 75) {
-        bgX.save(); bgX.globalAlpha = (1 - d/75) * 0.055;
-        bgX.strokeStyle = pts[i].c; bgX.lineWidth = 0.4;
-        bgX.beginPath(); bgX.moveTo(pts[i].x, pts[i].y); bgX.lineTo(pts[j].x, pts[j].y); bgX.stroke(); bgX.restore();
-      }
-    }
-    pts[i].step(); pts[i].draw();
-  }
-  requestAnimationFrame(animBg);
-})();
+import { WindowManager } from "./wobbly-element/wobbly.js";
 
 // ── PARSER ────────────────────────────────────────────────────────────────────
 let _uid = 0;
@@ -506,4 +459,4 @@ function showToast(msg) {
 const savedMD = localStorage.getItem('mdg-md');
 if (savedMD) loadMD(savedMD, 'saved');
 // else just show empty state
-
+//
