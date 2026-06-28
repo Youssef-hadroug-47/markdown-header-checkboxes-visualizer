@@ -42,7 +42,29 @@ const canvas   = document.getElementById('canvas');
 const connSVG  = document.getElementById('conn-svg');
 const emptyEl  = document.getElementById('empty');
 const badgeEl  = document.getElementById('node-badge');
+const canvas_wrap = document.getElementById('canvas-wrap');
+// --Drag and scroll ----
+let isDragging = false;
+let panX = 0, panY = 0;
+let startNavX, startNavY;
+window.addEventListener("mousedown", (event) => {
+    isDragging = true;
+    startNavX = event.clientX - panX;
+    startNavY = event.clientY - panY;
+});
+window.addEventListener("mousemove", (event) => {
+    if (!isDragging) return;
+    panX = event.clientX - startNavX;
+    panY = event.clientY - startNavY;
 
+    canvas.style.transform = `translate(${panX}px, ${panY}px)`
+});
+window.addEventListener("mouseup", () => {
+    isDragging = false;
+})
+window.addEventListener("blur", () => {
+    isDragging = false;
+})
 // ── BUILD HELPERS ─────────────────────────────────────────────────────────────
 function makeBadge(lv) {
   const b = document.createElement('span');
@@ -116,8 +138,7 @@ function buildInnerEl(node) {
     body.appendChild(cw); wrap.appendChild(body);
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      const c = body.classList.toggle('collapsed');
-      btn.textContent = c ? '▸' : '▾';
+        collapseNode(btn,body);
     });
   }
 
@@ -127,7 +148,10 @@ function buildInnerEl(node) {
 
   return wrap;
 }
-
+function collapseNode(btn,body){
+    const c = body.classList.toggle('collapsed');
+    btn.textContent = c ? '▸' : '▾';
+}
 // Populate a children-wrap div, respecting extractions
 function populateChildren(parentNode, container) {
   container.innerHTML = '';
@@ -192,8 +216,7 @@ function buildCard(node) {
 
       btn.addEventListener('click', e => {
         e.stopPropagation();
-        const c = body.classList.toggle('collapsed');
-        btn.textContent = c ? '▸' : '▾';
+        collapseNode(btn,body);
       });
     } else {
       card.appendChild(head);
@@ -293,13 +316,22 @@ function buildScene(rootNodes) {
     nodeMap[node.id].y = y;
 
     const card = buildCard(node);
+    const collapseBtns = card.querySelectorAll(".collapse-btn");
+    const body = card.querySelectorAll(".card-body");
+    console.log(body);
+    console.log(collapseBtns);
+    if (body) 
+      body.forEach( (b) => b.classList.toggle('collapsed'));
+    collapseBtns.forEach((collapseBtn) => {
+        collapseBtn.textContent ='▸';
+    });
     card.style.left = x + 'px';
     card.style.top  = y + 'px';
     nodeMap[node.id].el = card;
     canvas.appendChild(card);
 
     col++;
-    if (col >= 3) { col = 0; curY += 280; }
+    if (col >= 3) { col = 0; curY += 200; }
   });
 
   drawConnections();
@@ -346,9 +378,9 @@ function startDrag(e, id) {
 
   // For cards already on canvas, record grab offset from card origin
   if (st.el && !st.parentId || st.extracted) {
-    const rect = st.el.getBoundingClientRect();
-    drag.ox = cx - rect.left;
-    drag.oy = cy - rect.top;
+    const rect = canvas_wrap.getBoundingClientRect();
+    drag.ox = cx - rect.left - st.x - panX;
+    drag.oy = cy - rect.top - st.y -panY;
   } else {
     drag.ox = 30; drag.oy = 15;
   }
@@ -376,8 +408,8 @@ function onDragMove(e) {
       // Position it near the cursor before extracting
       const scroll = document.getElementById('canvas-wrap');
       const cr = scroll.getBoundingClientRect();
-      st.x = Math.max(0, cx - cr.left + scroll.scrollLeft - drag.ox);
-      st.y = Math.max(0, cy - cr.top  + scroll.scrollTop  - drag.oy);
+      st.x = Math.max(0, cx - cr.left + scroll.scrollLeft - drag.ox - panX);
+      st.y = Math.max(0, cy - cr.top  + scroll.scrollTop  - drag.oy - panY);
       extractChild(drag.id);
     }
 
@@ -389,8 +421,8 @@ function onDragMove(e) {
 
   const scroll = document.getElementById('canvas-wrap');
   const cr = scroll.getBoundingClientRect();
-  st.x = Math.max(0, cx - cr.left + scroll.scrollLeft - drag.ox);
-  st.y = Math.max(0, cy - cr.top  + scroll.scrollTop  - drag.oy);
+  st.x = Math.max(0, cx - cr.left + scroll.scrollLeft - drag.ox - panX);
+  st.y = Math.max(0, cy - cr.top  + scroll.scrollTop  - drag.oy - panY);
   st.el.style.left = st.x + 'px';
   st.el.style.top  = st.y + 'px';
 
